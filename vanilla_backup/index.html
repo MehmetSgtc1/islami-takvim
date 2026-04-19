@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Takvim & Vakitler</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="light-theme">
+
+    <!-- Top Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <button id="themeToggleBtn" aria-label="Temayı Değiştir" class="icon-btn">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+        <div class="header-center">
+            <h1 id="pageTitle">Namaz Vakitleri</h1>
+        </div>
+        <div class="header-right">
+            <button id="locationBtn" aria-label="Konum Seç" class="location-btn">
+                <i class="fa-solid fa-location-dot"></i>
+                <span id="currentLocationText">Bulunuyor...</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-content">
+        
+        <!-- View 1: Namaz Vakitleri -->
+        <section id="view-vakitler" class="view active">
+            <div class="hero-section">
+                <div class="date-display">
+                    <h2 id="hijriDateDisplay">-- --------- ----</h2>
+                    <p id="gregorianDateDisplay">-- --------- ----</p>
+                </div>
+                
+                <div class="countdown-card">
+                    <p class="next-prayer-label">Sıradaki Vakit: <span id="nextPrayerName">Belirleniyor...</span></p>
+                    <div class="countdown-timer" id="countdownTimer">--:--:--</div>
+                </div>
+            </div>
+
+            <div class="prayer-times-list" id="prayerTimesContainer">
+                <!-- Şablon:
+                <div class="prayer-item current">
+                    <span class="prayer-name">İmsak</span>
+                    <span class="prayer-time">04:30</span>
+                </div>
+                -->
+                <div class="skeleton-loader">Yükleniyor...</div>
+            </div>
+        </section>
+
+        <!-- View 2: Takvim (Miladi & Hicri) -->
+        <section id="view-takvim" class="view">
+            <div class="calendar-header">
+                <button class="icon-btn" id="prevMonthBtn"><i class="fa-solid fa-chevron-left"></i></button>
+                <h2 id="calendarMonthYear">Ağustos 2024</h2>
+                <button class="icon-btn" id="nextMonthBtn"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            
+            <div class="calendar-grid-header">
+                <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid">
+                <!-- Dinamik JavaScript -->
+            </div>
+
+            <div class="calendar-details-card" id="calendarDetailsCard">
+                <p class="detail-gregorian" id="detailGregorian">Lütfen bir gün seçin.</p>
+                <div class="detail-divider"></div>
+                <p class="detail-hijri" id="detailHijri">-</p>
+            </div>
+        </section>
+
+        <!-- View 3: Önemli Günler -->
+        <section id="view-gunler" class="view">
+            <div class="tabs-container">
+                <button class="tab-btn active" data-target="dini-gunler">Dini Günler</button>
+                <button class="tab-btn" data-target="milli-bayramlar">Milli Bayramlar</button>
+            </div>
+            
+            <div class="days-list-container active" id="dini-gunler">
+                <!-- Dinamik Dini Günler -->
+            </div>
+            
+            <div class="days-list-container" id="milli-bayramlar">
+                <!-- Dinamik Milli Bayramlar -->
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#view-vakitler" class="nav-item active">
+            <i class="fa-solid fa-clock"></i>
+            <span>Vakitler</span>
+        </a>
+        <a href="#view-takvim" class="nav-item">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Takvim</span>
+        </a>
+        <a href="#view-gunler" class="nav-item">
+            <i class="fa-solid fa-star"></i>
+            <span>Önemli Günler</span>
+        </a>
+    </nav>
+
+    <!-- Location Modal Overlay -->
+    <div class="modal-overlay" id="locationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Konum Ayarları</h3>
+                <button class="close-modal icon-btn" id="closeLocModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <button id="gpsBtn" class="primary-btn gps-btn">
+                    <i class="fa-solid fa-location-crosshairs"></i> GPS ile Konumumu Bul
+                </button>
+                
+                <div class="divider"><span>veya Manuel Seçin</span></div>
+                
+                <div class="form-group">
+                    <label for="citySelect">İl Seçiniz</label>
+                    <select id="citySelect">
+                        <option value="">Seçiniz...</option>
+                        <!-- Dinamik Yüklenecek -->
+                    </select>
+                </div>
+                <div class="form-group" id="districtGroup" style="display: none;">
+                    <label for="districtSelect">İlçe Seçiniz</label>
+                    <select id="districtSelect">
+                        <option value="">İlçe Seçiniz...</option>
+                    </select>
+                </div>
+                <button id="saveLocationBtn" class="primary-btn" disabled>Kaydet</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="fullLoading" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Lütfen bekleyin...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js" defer></script>
+    <script src="js/location.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/app.js" defer></script>
+</body>
+</html>
